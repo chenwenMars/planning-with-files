@@ -83,7 +83,8 @@ These amazing people have contributed code, documentation, or significant improv
   - Added Pi Agent support with full skill integration
   - **Impact:** Expands the skill to the Pi Agent ecosystem
 
-- **[@mvanhorn](https://github.com/mvanhorn)** (Matt Van Horn) - [PR #115](https://github.com/OthmanAdi/planning-with-files/pull/115), [PR #174](https://github.com/OthmanAdi/planning-with-files/pull/174), [PR #175](https://github.com/OthmanAdi/planning-with-files/pull/175), [PR #310](https://github.com/OthmanAdi/planning-with-files/pull/310)
+- **[@mvanhorn](https://github.com/mvanhorn)** (Matt Van Horn) - [PR #115](https://github.com/OthmanAdi/planning-with-files/pull/115), [PR #174](https://github.com/OthmanAdi/planning-with-files/pull/174), [PR #175](https://github.com/OthmanAdi/planning-with-files/pull/175), [PR #310](https://github.com/OthmanAdi/planning-with-files/pull/310), [PR #386](https://github.com/OthmanAdi/planning-with-files/pull/386)
+  - Added missing-interpreter diagnostics to the shell injector and plan doctor.
   - Added the public file-only recovery fixture with separate trial arms, run receipts and an objective grader.
   - Added analytics workflow template with `--template analytics` flag on `init-session.sh` and `init-session.ps1`
   - Created `analytics_task_plan.md` with 4 analytics-specific phases (Data Discovery, Exploratory Analysis, Hypothesis Testing, Synthesis)
@@ -107,13 +108,20 @@ These amazing people have contributed code, documentation, or significant improv
 
 ### Other Contributors
 
+- **[YruLoz](https://github.com/YruLoz)** — [PR #396](https://github.com/OthmanAdi/planning-with-files/pull/396)
+  - Renewed the gate budget when a phase completes, including after a phase reopens, while preserving worker ledger progress.
+
+- **[Andrew Chen](https://github.com/chuenchen309)** — [PR #394](https://github.com/OthmanAdi/planning-with-files/pull/394)
+  - Traced the OpenCode and Mastra Stop failures to stale packaged checkers and fixed the sync manifest.
+
 - **[Arian Valdivieso](https://github.com/arianvaldivieso)** — [PR #385](https://github.com/OthmanAdi/planning-with-files/pull/385)
   - Clarified how to read the historical evaluation results and where to run the public recovery fixture. [@avaldivieso-meraki](https://github.com/avaldivieso-meraki) submitted the change.
 
 - **[inverteum](https://github.com/inverteum)** — [PR #388](https://github.com/OthmanAdi/planning-with-files/pull/388)
   - Updated the quick start to use the printed plan ID and explained how to select a plan when several exist.
 
-- **[Eapp1e](https://github.com/Eapp1e)** — [PR #368](https://github.com/OthmanAdi/planning-with-files/pull/368)
+- **[Eapp1e](https://github.com/Eapp1e)** — [PR #368](https://github.com/OthmanAdi/planning-with-files/pull/368), [PR #397](https://github.com/OthmanAdi/planning-with-files/pull/397)
+  - Added phase and progress log signals to the Stop gate and tested the decisions across multiple turns.
   - Made `init-session.ps1 -?` print usage on native Windows PowerShell 5.1 and PowerShell 7 while preserving unknown-switch refusal.
 
 - **[BingEdward](https://github.com/7487)** — [PR #362](https://github.com/OthmanAdi/planning-with-files/pull/362)
@@ -539,6 +547,6 @@ If you've contributed and don't see your name here, please open an issue! We wan
 
 ---
 
-**Total Contributors:** 117 (116 community contributors plus the maintainer)
+**Total Contributors:** 119 (118 community contributors plus the maintainer)
 
-*Last updated: 2026-11-23*
+*Last updated: 2026-11-28*
