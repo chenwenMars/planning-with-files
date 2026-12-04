@@ -33,13 +33,6 @@
 </p>
 <!-- sponsor:v-api:end -->
 
-<!-- sponsor:evomi:start -->
-<p align="center">
-<a href="https://scrape.ly/?utm_source=github&amp;utm_medium=readme&amp;utm_campaign=planning-with-files&amp;utm_content=v2-banner"><img src="https://scrape.ly/brand/sponsor/cta-06d-07b-2x.png" width="320" alt="Scrape.ly by evomi: get structured data from Google, LinkedIn, Instagram, TikTok, Reddit and 500+ more. Connect to your Agent now."></a><br>
-<strong>Your agent keeps the plan. Scrape.ly brings the web data.</strong>
-</p>
-<!-- sponsor:evomi:end -->
-
 <!-- sponsor:swiftproxy:start -->
 <p align="center">
 <a href="https://www.swiftproxy.net/?ref=planningwithfiles"><img src="https://raw.githubusercontent.com/OthmanAdi/planning-with-files/master/media/swiftproxy-logo.png" alt="Swiftproxy logo" width="112"></a><br>
@@ -55,9 +48,18 @@ Use promo code <strong>PWF15</strong> for 15% off and <a href="https://proxy-sel
 </p>
 <!-- sponsor:proxy-seller:end -->
 
+<!-- sponsor:rapidproxy:start -->
+<p align="center">
+<a name="rapidproxy"></a><strong>Sponsored by RapidProxy</strong><br>
+<a href="https://www.rapidproxy.io/?ref=hma"><img src="https://raw.githubusercontent.com/OthmanAdi/planning-with-files/master/media/rapidproxy-sponsor.webp" width="216" alt="RapidProxy residential proxies"></a><br>
+<sub>90M+ residential IPs across 195+ countries, with sticky and rotating sessions, HTTP(S)/SOCKS5, flexible geo-targeting, and non-expiring traffic.</sub><br>
+<a href="https://www.rapidproxy.io/?ref=hma">Try RapidProxy</a> with code <strong>RAPID10</strong> for 10% off.
+</p>
+<!-- sponsor:rapidproxy:end -->
+
 <!-- oss-support:neon:start -->
 <div align="center">
-<a href="https://neon.com"><img src="https://raw.githubusercontent.com/OthmanAdi/planning-with-files/master/media/neon-logo.svg" alt="Neon" width="112"></a><br>
+<a href="https://neon.com"><img src="https://raw.githubusercontent.com/OthmanAdi/planning-with-files/master/media/neon-logo.svg" alt="Neon" width="96"></a><br>
 Infrastructure credits from the Neon Open Source Program.
 </div>
 <!-- oss-support:neon:end -->
@@ -457,6 +459,7 @@ Full list of everyone who made this project better: [CONTRIBUTORS.md](./CONTRIBU
 
 | Version | Highlights |
 |---------|------------|
+| **v3.29.4** | Unchecked tasks keep their phase open. Updates the Pi, OpenCode and DeepSeek dependencies (#399, #400). |
 | **v3.29.3** | The Stop gate recognizes solo progress log updates and team ledger entries. Completing a phase renews the gate budget (PRs #396, #397). |
 | **v3.29.2** | Reports missing Python during shell plan injection and restores named-plan checks in the OpenCode and Mastra skill folders (PRs #386, #394). |
 | **v3.29.1** | Fixes the sponsor links in both READMEs, shows how to switch plans using the printed `PLAN_ID`, and identifies which evaluation readers can run from a clean clone (PRs #391, #388, #385). |
