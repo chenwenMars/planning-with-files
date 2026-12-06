@@ -40,6 +40,12 @@ The counter and the stall detector are deterministic; `stop_hook_active` and hos
 
 In v3 modes the machine record of the run is an append-only JSONL file, `.planning/<id>/ledger-<agent>.jsonl`, one JSON object per line. What reaches the model each turn is a fixed-shape summary from `ledger-summary.sh`: tick count, phases complete/total, the in-progress phase heading, and the last event type per agent. No free text from disk enters context and the block carries no timestamps, so it is KV-cache stable by construction. The gate's stall detector compares completed and in-progress phase counts, `progress.md` lines, and total worker-ledger lines rather than file mtimes.
 
+On Linux, macOS, and BSD, the ledger writer uses Python 3 for file locking and writes. It checks `/usr/bin/python3`, `/usr/local/bin/python3`, and `/opt/homebrew/bin/python3`. If Python is installed elsewhere, set `PWF_TRUSTED_PYTHON` in the environment that launches the agent to the absolute path of a trusted Python 3 executable. The writer checks that setting first.
+
+The Unix writer caps each agent ledger at 256 KiB. If the next row would exceed that limit and fewer than 32 ledgers exist, keep the full ledger and retry with an unused name such as `--agent main-part2`. Both files contribute to the plan's tick sequence and the gate's line count.
+
+In **autonomous and gated mode**, a legacy ledger already larger than 256 KiB prevents the hooks from injecting plan context. Roll over to a fresh plan before continuing. Other modes can retain larger legacy files if all ledgers fit the writer's combined scan budget of 32 files and 8 MiB. Rollover is also required when an append exceeds the combined byte budget or needs a new ledger with all 32 slots in use. See [legacy ledger rollover](legacy-ledger-rollover.md).
+
 ## Attestation for unattended loops
 
 An unattended loop amplifies any single prompt injection on every tick, so v3 modes attest the plan at init: `attest-plan.sh` locks `task_plan.md` with a SHA-256, hooks re-hash on every fire, and a tampered plan body is refused at injection. Autonomous and gated mode go further and refuse to inject an unattested plan at all. Editing the plan mid-run requires an explicit re-attest. Details: the Security Boundary section of the skill and [docs/attestation-locking.md](attestation-locking.md).
