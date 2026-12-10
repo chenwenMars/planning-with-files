@@ -111,6 +111,9 @@ These amazing people have contributed code, documentation, or significant improv
 
 ### Other Contributors
 
+- **[@agerescue](https://github.com/agerescue)**, [PR #406](https://github.com/OthmanAdi/planning-with-files/pull/406)
+  - Updated Claude Code transcript lookup to honor `CLAUDE_CONFIG_DIR` and tested custom, empty and default configurations.
+
 - **[NginxL](https://github.com/NginxL)**, [PR #401](https://github.com/OthmanAdi/planning-with-files/pull/401)
   - Verified how the injector frames plan content and corrected the skill guide’s description of delimiters and attestation.
 
@@ -507,6 +510,9 @@ These developers have created forks that extend the functionality:
 
 Thank you to everyone who reported issues, provided feedback, and helped test fixes:
 
+- **[@mouhmmad](https://github.com/mouhmmad)**, [Issue #393](https://github.com/OthmanAdi/planning-with-files/issues/393) and [Issue #395](https://github.com/OthmanAdi/planning-with-files/issues/395)
+  - Measured OpenCode 2 cache misses after planning-file edits, tested a fixed-reminder approach locally and specified session-scoped plan switching.
+
 - **[Piotr Maziarz](https://github.com/Vyzygota)**, [Issue #328](https://github.com/OthmanAdi/planning-with-files/issues/328)
   - Reproduced the Hermes gateway's process-wide plan-selection gap and specified session binding, cross-root selection and concurrency requirements, implemented in v3.25.0.
 - [@nazeshinjite](https://github.com/nazeshinjite) - Issue #133 (Stop hook portability failure on Windows Git Bash — two-root-cause diagnosis with full Claude output, fixed in v2.34.1)
@@ -559,6 +565,6 @@ If you've contributed and don't see your name here, please open an issue! We wan
 
 ---
 
-**Total Contributors:** 123 (122 community contributors plus the maintainer)
+**Total Contributors:** 125 (124 community contributors plus the maintainer)
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-09*
