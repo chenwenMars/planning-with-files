@@ -4,6 +4,37 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [3.34.2] - 2026-12-19
+
+### Security
+
+- The optional shell checkbox helper now requires `--reviewed-sha256` before enrollment or an update can record new plan bytes. A missing or stale digest leaves the previous attestation in place. If you use either checkbox mode, follow the [review instructions](docs/attestation-locking.md#review-checkbox-changes). Normal full attestation is unchanged.
+- Local history replay ends with the requested excerpts. It no longer tells the agent to run Git, update planning files or resume work. Metadata output explains that viewing excerpts requires a separate request.
+- Host instructions require authorization for the selected plan before recording or clearing a digest. Scheduling and cancellation stay within the host's supported controls and the user's request.
+
+### Fixed
+
+- When a project has only a named plan under `.planning/<id>/`, explicit `--metadata` and `--replay` requests can now find prior work. Automatic startup still reads no session history. Invalid plan names, linked plan directories and directories named `task_plan.md` do not activate history discovery.
+- MastraCode reads UTF-8 transcripts and preserves Unicode in replay output when the host defaults to a legacy Windows code page.
+
+### Thanks
+
+- [Shivansh Dwivedi (@shvuuuu)](https://github.com/shvuuuu) restored named-plan catch-up, corrected MastraCode transcript decoding and added cross-adapter tests in [#417](https://github.com/OthmanAdi/planning-with-files/pull/417).
+
+## [3.34.1] - 2026-12-18
+
+### Security
+
+- Plan initialization isolates Python imports when generating task IDs and uses operating system randomness for framing tokens. Update the installed helper scripts before working in an unfamiliar checkout.
+- Ledger and phase writers check the selected project and task before writing. A failed ledger lock leaves the other writer's lock in place.
+- Hook reminders use private marker storage. Automatic session start reads planning files directly. Explicit history requests reject conflicting modes and incomplete project identities.
+- Autonomous and gated progress summaries use phase and worker numbers and fixed event categories. If the summary helper is unavailable, the agent receives a notice. Raw worker notes stay out of that block.
+
+### Fixed
+
+- When both standalone and marketplace copies are installed, fallback lookup now follows the documented search order. The subagent filter checks whether a plan is eligible before parsing the event.
+- The [verification guide](skills/planning-with-files/verification.md) explains how to review a project check before authorizing it. An explicit `check` runs a command with the caller's permissions.
+
 ## [3.34.0] - 2026-12-18
 
 ### Added

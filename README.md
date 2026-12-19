@@ -8,13 +8,13 @@
   &nbsp;&nbsp;&nbsp;<a href="https://trendshift.io/repositories/17191" title="Trendshift: #1 daily across all languages, January 6, 2026"><img src="https://trendshift.io/api/badge/trendshift/repositories/17191/daily" alt="Trendshift: #1 Repository of the Day across all languages" width="250" height="55" align="middle"></a>
 </div>
 
-<h1 align="center">Planning with Files for AI coding agents</h1>
+<h1 align="center">Planning with Files for coding agents</h1>
 
-<p align="center"><strong>Your agent says “done.” Which requirements did it actually test?</strong></p>
+<p align="center"><strong>Your agent can forget a requirement and still tell you it’s done.</strong></p>
 
-Planning with Files is an open-source planning skill for Claude Code, Codex, Cursor and other AI coding agents. It helps fight **context drift** and **plan drift** by saving the goal, decisions and test results in three Markdown files. After a context reset, your agent can pick up the same task and see what still needs checking.
+This open-source planning skill helps **Claude Code, Codex and Cursor** avoid **context drift** and **plan drift**. It saves your goal, corrections and test results in three Markdown files so your agent can pick up the same task after a context reset, a crash or a handoff.
 
-**Imagine shipping a private export that anyone can download.** The agent tested the download. It never tried the link as a signed-out user. Whether you’re vibe coding a prototype or handing off a production fix, ask for a check that would catch the failure you fear.
+**Before you ship, ask for proof of each fix.** The [optional verification guard](skills/planning-with-files/verification.md) flags missing, failed or outdated checks so you can see which requirements still need testing.
 
 <p align="center">
   <a href="#readme-nav-quick-install"><strong>Install the skill</strong></a> ·
@@ -23,7 +23,7 @@ Planning with Files is an open-source planning skill for Claude Code, Codex, Cur
 </p>
 
 <p align="center">
-  <a href="https://github.com/OthmanAdi/planning-with-files/releases/tag/v3.34.0"><strong>New in v3.34.0</strong></a> · <a href="skills/planning-with-files/verification.md">Check each requested fix</a> · <a href="docs/codex.md">Update Codex hooks</a>
+  <a href="https://github.com/OthmanAdi/planning-with-files/releases/tag/v3.34.2"><strong>New in v3.34.2</strong></a> · <a href="skills/planning-with-files/verification.md">Check each requested fix</a> · <a href="docs/codex.md">Update Codex hooks</a>
 </p>
 
 <hr>
@@ -88,9 +88,11 @@ Use promo code <strong>PWF15</strong> for 15% off and <a href="https://proxy-sel
 
 ---
 
-## How does Planning with Files stop an AI agent from losing the plan?
+<a name="how-does-planning-with-files-stop-an-ai-agent-from-losing-the-plan"></a>
 
-The agent saves the task in your project. You can reopen the files yourself, give them to another coding agent or resume after `/clear`. On supported hosts, active hooks bring the selected plan back into the conversation.
+## How do you keep AI coding agents from forgetting requirements?
+
+Save each requirement with a check that would fail if the agent missed it. Keep that record in your project so you can inspect it, switch agents or resume after `/clear`. On supported hosts, active hooks bring the selected plan back into the conversation.
 
 | What can go wrong | What to keep on disk | What to ask the agent |
 |---|---|---|
@@ -113,7 +115,7 @@ The skill works across 60+ agents through the Agent Skills standard. Native inte
   <a href="#readme-nav-long-running">Long-running tasks</a> ·
   <a href="#readme-nav-hosts">First-class hosts</a> ·
   <a href="docs/installation.md">Full installation guide</a> ·
-  <a href="https://github.com/OthmanAdi/planning-with-files/releases/latest">Latest release (v3.34.0)</a> ·
+  <a href="https://github.com/OthmanAdi/planning-with-files/releases/latest">Latest release (v3.34.2)</a> ·
   <a href="https://github.com/OthmanAdi/planning-with-files/pulls?q=is%3Apr+is%3Amerged">Merged pull requests</a>
 </p>
 
@@ -428,7 +430,7 @@ Save the current goal, each correction and the latest check before the session e
 
 ### Can Planning with Files prevent AI hallucinations?
 
-No skill can guarantee that. Planning with Files helps you catch false completion claims. When an agent says a bug is fixed, ask which test failed on the original code and passed on the current version. A missing test or an interrupted run leaves the fix unverified. [See how to check two fixes separately](skills/planning-with-files/verification.md#check-each-requested-fix).
+No. To catch a hallucinated fix, ask for the same test failing on the original code and passing on the current version. A missing test or an interrupted run leaves the fix unverified. [See how to check two fixes separately](skills/planning-with-files/verification.md#check-each-requested-fix).
 
 ### What is the best way to plan a long coding task with AI?
 
@@ -513,6 +515,8 @@ Full list of everyone who made this project better: [CONTRIBUTORS.md](./CONTRIBU
 
 | Version | Highlights |
 |---------|------------|
+| **v3.34.2** | Explicit session recovery now finds named plans ([#417](https://github.com/OthmanAdi/planning-with-files/pull/417)). Replay no longer directs agents to act. [Checkbox updates require the reviewed plan digest](docs/attestation-locking.md#review-checkbox-changes). |
+| **v3.34.1** | Tightens task selection, file writes and session privacy. Autonomous summaries show counts and event categories. [Review the security changes](CHANGELOG.md). |
 | **v3.34.0** | Adds quick plans, tracked goals, corrections and per-requirement checks. Fixes translated Stop reminders, [Codex hook installation](docs/codex.md) and [Pi command discovery](docs/pi-agent.md). |
 | **v3.33.0** | Adds opt-in progress reminders for extra Hermes write tools and reports [six file-only and baseline trials](examples/file-only-recovery/reports/hermes-cli-v1.0.4/README.md) (#414, #415). |
 | **v3.32.1** | Fixes Claude plugin hook startup with Git Bash on Windows, extends `CLAUDE_CONFIG_DIR` support to nine more catch-up scripts and preserves fenced npm README examples (#408, #410, #412). |
@@ -900,7 +904,7 @@ The v3 line adds features aimed at long-running agentic runs. Each one is listed
 - **Pi approval gate** (`/plan-execute`): Pi hooks stay passive with a status line until you approve the active plan for the current session.
 - **Session-catchup**: automatic recovery uses project planning files only. Explicit `--metadata` reads same-project local session records and emits aggregate counts only; explicit `--replay` may emit bounded nonce-framed excerpts.
 - **PreCompact summary instructions** ask Claude to carry forward the active task and pending work. A matching attestation adds the plan digest.
-- **SHA-256 plan attestation** records the bytes of a plan. Injection refuses a mismatch while the digest remains trusted. On supported POSIX Python 3 runtimes, the shell helper can enroll a plan with `--enable-checkbox-only` and refresh its digest with `--checkbox-only` after eligible checks.
+- **SHA-256 plan attestation** records the bytes of a plan. Injection refuses a mismatch while the digest remains trusted. The optional [checkbox review](docs/attestation-locking.md#review-checkbox-changes) also requires the owner-reviewed SHA-256 of the entire edited plan before saving a new digest.
 - **Run ledger**: an append-only JSONL record of phase transitions that replaces the raw `progress.md` tail in v3 modes with a fixed-shape summary.
 - **Host capability tiers**: hard block on Claude Code, Codex, and Continue; follow-up injection on Cursor, Pi, Kiro, Hermes Agent, and OpenCode; notify-only elsewhere.
 - **Per-invocation opt-out** (`PLANNING_DISABLED=1`, v3.4.0): a one-shot session that merely shares a cwd with an incomplete plan skips all plan reading at every hook entry point. Covers the Copilot and Cursor routes since v3.10.2 and the Hermes plugin since v3.13.0; Gemini lifecycle hooks, including SessionEnd, honor it since v3.26.0.
