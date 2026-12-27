@@ -748,6 +748,32 @@ describe("Pi extension runtime handlers", () => {
 		expect(vi.getTimerCount()).toBe(0);
 	});
 
+	it.each([false, true])("named clear preserves the root digest (local marker present: %s)", async (local) => {
+		const cwd = makeWorkspace();
+		const pi = loadExtension();
+		const ctx = createContext(cwd);
+		const home = mkdtempSync(join(tmpdir(), "pwf-pi-clear-home-"));
+		tempRoots.push(home);
+		process.env.HOME = home;
+		process.env.PLAN_ID = "demo";
+		const root = join(cwd, ".plan-attestation");
+		const named = join(cwd, ".planning", "demo", ".attestation");
+		const digest = sha256(incompletePlan());
+		writeFileSync(root, digest);
+		if (local) writeFileSync(named, sha256(completePlan()));
+
+		await runCommand(pi, "plan-attest", "--clear", ctx);
+		expect(existsSync(named)).toBe(false);
+		expect(readFileSync(root, "utf-8")).toBe(digest);
+		const [message, level] = ctx.ui.notify.mock.calls.at(-1)!;
+		expect(level).toBe("info");
+		expect(message).toContain(local ? "Cleared this named plan" : "No named attestation to clear");
+		expect(message).toContain("root .plan-attestation still applies");
+		expect(message).toContain("/plan-attest --show");
+		await runCommand(pi, "plan-attest", "--show", ctx);
+		expect(ctx.ui.notify).toHaveBeenLastCalledWith(expect.stringContaining(digest), "info");
+	}, 30_000);
+
 	it("does not display linked attestation contents or redirect an attestation to a different plan", async () => {
 		const cwd = makeWorkspace();
 		const pi = loadExtension();
@@ -783,6 +809,24 @@ describe("Pi extension runtime handlers", () => {
 });
 
 describe("Pi parity visible-view delivery", () => {
+	it.each([
+		["LF", "\n", "\n"],
+		["CRLF", "\r\n", "\r\n"],
+		["no final newline", "\n", ""],
+	])("includes the last 20 progress lines with %s", async (_, eol, ending) => {
+		const cwd = makeWorkspace();
+		const tail = "V8 FAILED" + eol + ("detail" + eol).repeat(18) + "V7 passed" + ending;
+		writeFileSync(join(cwd, ".planning", "demo", "progress.md"), "older entry" + eol + tail);
+		const pi = loadExtension();
+		const ctx = createContext(cwd);
+		await approvePlan(pi, ctx);
+
+		const result = await emit(pi, "before_agent_start", {}, ctx);
+
+		expect(result.message.content).toContain(tail);
+		expect(result.message.content).not.toContain("older entry");
+	});
+
 	it("warns when the progress preview omits a failed check", async () => {
 		const cwd = makeWorkspace();
 		writeFileSync(join(cwd, ".planning", "demo", "progress.md"), "V8 FAILED\n" + "detail\n".repeat(20) + "V7 passed\n");
@@ -954,7 +998,7 @@ describe("Pi parity visible-view delivery", () => {
 		expect(pi.sendMessage).toHaveBeenCalledTimes(1);
 	});
 
-	it.each(["resume", "fork", "reload"])("requires fresh approval and permits reinjection after %s", async (reason) => {
+	it.each(["startup", "new", "resume", "fork", "reload"])("requires fresh approval and permits reinjection after %s", async (reason) => {
 		const pi = loadExtension();
 		const ctx = createContext(makeWorkspace());
 		await approvePlan(pi, ctx);
