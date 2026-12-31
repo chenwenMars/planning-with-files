@@ -526,7 +526,7 @@ function stripHtmlComments(line: string): { text: string; open: boolean } {
   return { text: text + line.slice(from), open: false }
 }
 
-function planPhases(text: string) {
+function planPhases(text: string, onVisibleLine?: (line: string) => void) {
   const phases: { heading: string; statuses: string[]; firstUncheckedLine?: number }[] = []
   let phase: (typeof phases)[number] | null = null
   const listColumns: number[] = []
@@ -587,6 +587,7 @@ function planPhases(text: string) {
       inComment = visible.open
       line = visible.text
     }
+    onVisibleLine?.(line)
     if (/^ {0,3}#{1,3}(?:[ \t]|$)/.test(line)) listColumns.length = 0
     if (/^ {0,3}###[ \t]+Phase(?:[ \t]|$)/.test(line)) {
       phase = { heading: line.replace(/^ {0,3}###[ \t]+/, ""), statuses: [] }
@@ -789,8 +790,12 @@ export function evaluateGate(root: string, planDir: string, env: Env): string | 
 // init and status (parity with init-session.sh)
 // ---------------------------------------------------------------------------
 
+function foldAccents(name: string): string {
+  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").normalize("NFC")
+}
+
 export function slugify(name: string): string {
-  return name
+  return foldAccents(name)
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "-")
     .replace(/-{2,}/g, "-")
@@ -1007,17 +1012,32 @@ export function initPlan(
   const templatesDir = skillRoot ? path.join(skillRoot, "templates") : null
   // Match init-session.sh when a name leaves no ASCII characters for the slug.
   const name = opts.name?.trim()
-  const slug = name ? slugify(name) || `untitled-${crypto.randomBytes(4).toString("hex")}` : ""
+  const slug = name ? slugify(name) : ""
   let planDir = root
   let planId = "root"
-  if (slug) {
+  if (name) {
     const planningRoot = path.join(root, ".planning")
     fs.mkdirSync(planningRoot, { recursive: true })
-    planId = `${new Date().toISOString().slice(0, 10)}-${slug}`
-    planDir = path.join(planningRoot, planId)
     const pointerError = activePlanPointerError(planningRoot)
     if (pointerError) return { ok: false, error: pointerError, project_dir: root }
-    fs.mkdirSync(planDir, { recursive: true })
+    // Only ordinary names may reuse the unmarked daily ID. Folding can
+    // otherwise re-attest a different plan in either creation order.
+    const folded = !!slug && foldAccents(name) !== name
+    const base = `${new Date().toISOString().slice(0, 10)}-${slug || "untitled-" + crypto.randomBytes(4).toString("hex")}`
+    for (let counter = 1; ; counter++) {
+      planId = counter === 1 ? base : `${base}-${counter}`
+      planDir = path.join(planningRoot, planId)
+      try {
+        fs.mkdirSync(planDir)
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error
+        if (counter === 1 && slug && !folded && slugPlanDir(planningRoot, base)
+          && !lstatSafe(path.join(planDir, ".generated-id"))) break
+        continue
+      }
+      if (folded || counter > 1) fs.writeFileSync(path.join(planDir, ".generated-id"), "", { flag: "wx" })
+      break
+    }
     const writeError = writeActivePlan(planningRoot, planId)
     if (writeError) return { ok: false, error: writeError, project_dir: root }
   }
@@ -1050,20 +1070,28 @@ export type StatusResult = {
   conflicts?: string[]
 }
 
-export function extractCurrentPhase(text: string): string {
-  const lines = text.split(/\r?\n/)
-  const idx = lines.findIndex((line) => line.trim().toLowerCase() === "## current phase")
-  if (idx >= 0) {
-    for (const line of lines.slice(idx + 1)) {
-      const candidate = line.trim()
-      if (!candidate || candidate.startsWith("<!--")) continue
-      // Both shipped templates put this instruction before the phase value.
-      if (candidate === "Name the phase currently being worked on.") continue
-      if (/^#{1,6}(?:[ \t]|$)/.test(candidate)) break
-      return candidate
+// Use the same visible lines for the section heading, its value and the
+// in-progress fallback. A commented or fenced example can contain all three.
+function phaseStatus(text: string) {
+  let inSection = false
+  let label: string | undefined
+  const plan = planPhases(text, (line) => {
+    if (label !== undefined) return
+    const candidate = line.trim()
+    if (!inSection) {
+      inSection = candidate.toLowerCase() === "## current phase"
+      return
     }
-  }
-  return firstInProgressPhase(text) || "No phase found"
+    // Both shipped templates put this instruction before the phase value.
+    if (!candidate || candidate === "Name the phase currently being worked on.") return
+    // An empty label ends the search at the next heading and selects the fallback.
+    label = /^#{1,6}(?:[ \t]|$)/.test(candidate) ? "" : candidate
+  })
+  return { current_phase: label || activePhaseHeading(plan) || "No phase found", counts: countPhases(plan) }
+}
+
+export function extractCurrentPhase(text: string): string {
+  return phaseStatus(text).current_phase
 }
 
 export function summarizeStatus(root: string, env: Env, resolved = resolvePlan(root, { explicit: true }, env)): StatusResult {
@@ -1086,8 +1114,7 @@ export function summarizeStatus(root: string, env: Env, resolved = resolvePlan(r
     mode: tokens && tokens.length ? tokens.join(" ") : tokens === null ? "invalid" : "legacy",
     attested,
     attestationValid: verified !== null && verified.ok && verified.attestationValid,
-    current_phase: extractCurrentPhase(text),
-    counts: gateCounts(text),
+    ...phaseStatus(text),
     conflicts,
   }
 }
